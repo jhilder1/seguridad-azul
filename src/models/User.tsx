@@ -1,4 +1,4 @@
-import { Role } from "./Role";
+import { Role } from "./Permission";
 
 export interface User {
   id?: number;

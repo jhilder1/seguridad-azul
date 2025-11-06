@@ -3,75 +3,46 @@ import { Typography, Box, Button } from "@mui/material";
 import GenericTable from "../components/GenericTable";
 import UserForm from "../components/UserForm";
 import { userService } from "../services/userService";
-import { roleService } from "../services/roleService";
-import { userRoleService } from "../services/userRoleService";
+import { permissionService } from "../services/permissionService";
 import { User } from "../models/User";
-import { Role } from "../models/Role";
+import { Permission } from "../models/Permission";
 import { useOutletContext } from "react-router-dom";
 
-
-
-const columns = ["id", "name", "email", "rolesLabel"];
+const columns = ["id", "name", "email", "permissionsLabel"];
 
 const actions = [
   { name: "edit", label: "Editar", color: "primary" },
   { name: "delete", label: "Eliminar", color: "error" },
 ];
 
-// ✅ Enriquecer roles con nombre usando role_id
-const enrichRoles = (userRoles: any[], allRoles: Role[]) => {
-  return userRoles.map((ur) => {
-    const role = allRoles.find((r) => r.id === ur.role_id);
-    return {
-      ...ur,
-      name: role?.name || `Rol #${ur.role_id}`,
-    };
-  });
-};
-
 const UsuariosPage = () => {
-    const { tableStyle } = useOutletContext<{ tableStyle: "material" | "bootstrap" | "tailwind" }>();
+  const { tableStyle } = useOutletContext<{ tableStyle: "material" | "bootstrap" | "tailwind" }>();
   const [data, setData] = useState<User[]>([]);
-  const [availableRoles, setAvailableRoles] = useState<Role[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-
-  const fetchRoles = async () => {
-    const res = await roleService.getAll();
-    setAvailableRoles(res.data);
-  };
 
   const fetchUsers = async () => {
     const users = await userService.getUsers();
 
-    // Asegúrate de que los roles estén cargados
-    if (availableRoles.length === 0) {
-      await fetchRoles();
-    }
-
-    const rolesMap: Record<number, string[]> = {};
-
-    for (const user of users) {
-      const userRolesRes = await userRoleService.getAssignedRoles(user.id);
-      const enriched = enrichRoles(userRolesRes.data, availableRoles);
-      rolesMap[user.id] = enriched.map((r) => r.name);
-    }
-
-    const enrichedUsers = users.map((user) => ({
-      ...user,
-      rolesLabel: rolesMap[user.id]?.join(", ") || "Sin roles",
-    }));
+    const enrichedUsers = await Promise.all(
+      users.map(async (user) => {
+        try {
+          const res = await permissionService.getByUser(user.id); // ✅ nuevo endpoint
+          const permissions = res.data || [];
+          const label = permissions.map((p: Permission) => p.name).join(", ");
+          return { ...user, permissionsLabel: label || "Sin permisos" };
+        } catch {
+          return { ...user, permissionsLabel: "Sin permisos" };
+        }
+      })
+    );
 
     setData(enrichedUsers);
   };
 
   useEffect(() => {
-    fetchRoles();
-  }, []);
-
-  useEffect(() => {
     fetchUsers();
-  }, [availableRoles]);
+  }, []);
 
   const handleAction = async (name: string, item: User) => {
     if (name === "delete") {
@@ -96,12 +67,12 @@ const UsuariosPage = () => {
     if (editingUser) {
       const updated = await userService.updateUser(editingUser.id, formData);
       if (updated) {
-        await fetchUsers(); // ← actualiza con roles
+        await fetchUsers();
       }
     } else {
       const created = await userService.createUser(formData);
       if (created) {
-        await fetchUsers(); // ← actualiza con roles
+        await fetchUsers();
       }
     }
     setFormOpen(false);
@@ -122,7 +93,7 @@ const UsuariosPage = () => {
         columns={columns}
         actions={actions}
         onAction={handleAction}
-         styleType={tableStyle}
+        styleType={tableStyle}
       />
 
       <UserForm

@@ -6,16 +6,25 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Box,
 } from "@mui/material";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
 import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
-import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
 import LockIcon from "@mui/icons-material/Lock";
-import LocationOnIcon from "@mui/icons-material/LocationOn"; // ✅ Ícono para direcciones
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import PlaylistAddCheckIcon from "@mui/icons-material/PlaylistAddCheck";
 import { useNavigate } from "react-router-dom";
 
-const Sidebar = ({ open, drawerWidth, toggleDrawer }: any) => {
+const Sidebar = ({
+  open,
+  drawerWidth,
+  toggleDrawer,
+}: {
+  open: boolean;
+  drawerWidth: number;
+  toggleDrawer: () => void;
+}) => {
   const navigate = useNavigate();
 
   return (
@@ -29,22 +38,35 @@ const Sidebar = ({ open, drawerWidth, toggleDrawer }: any) => {
         "& .MuiDrawer-paper": {
           width: drawerWidth,
           boxSizing: "border-box",
+          backgroundColor: "#e3f2fd", // azul claro
+          color: "#0d47a1", // azul oscuro
+          borderRight: "1px solid #90caf9",
         },
       }}
     >
       <List>
-        <ListItem disablePadding>
-          <ListItemButton onClick={() => navigate("/")}>
-            <ListItemIcon>
-              <DashboardIcon />
-            </ListItemIcon>
-            <ListItemText primary="Dashboard" />
-          </ListItemButton>
-        </ListItem>
+        <Box
+          sx={{
+            backgroundColor: "#bbdefb",
+            borderRadius: 2,
+            mx: 1,
+            my: 1,
+            boxShadow: 1,
+          }}
+        >
+          <ListItem disablePadding>
+            <ListItemButton onClick={() => navigate("/")}>
+              <ListItemIcon sx={{ color: "#0d47a1" }}>
+                <DashboardIcon />
+              </ListItemIcon>
+              <ListItemText primary="Dashboard" />
+            </ListItemButton>
+          </ListItem>
+        </Box>
 
         <ListItem disablePadding>
           <ListItemButton onClick={() => navigate("/usuarios")}>
-            <ListItemIcon>
+            <ListItemIcon sx={{ color: "#1565c0" }}>
               <PeopleIcon />
             </ListItemIcon>
             <ListItemText primary="Usuarios" />
@@ -52,38 +74,38 @@ const Sidebar = ({ open, drawerWidth, toggleDrawer }: any) => {
         </ListItem>
 
         <ListItem disablePadding>
-          <ListItemButton onClick={() => navigate("/roles")}>
-            <ListItemIcon>
+          <ListItemButton onClick={() => navigate("/permissions")}>
+            <ListItemIcon sx={{ color: "#1565c0" }}>
               <AdminPanelSettingsIcon />
             </ListItemIcon>
-            <ListItemText primary="Roles" />
+            <ListItemText primary="Permisos" />
           </ListItemButton>
         </ListItem>
 
         <ListItem disablePadding>
-          <ListItemButton onClick={() => navigate("/usuarios/1/roles")}>
-            <ListItemIcon>
-              <AssignmentIndIcon />
+          <ListItemButton onClick={() => navigate("/roles-permisos")}>
+            <ListItemIcon sx={{ color: "#1565c0" }}>
+              <PlaylistAddCheckIcon />
             </ListItemIcon>
-            <ListItemText primary="Asignar Roles" />
+            <ListItemText primary="Permisos por Rol" />
           </ListItemButton>
         </ListItem>
 
         <ListItem disablePadding>
-          <ListItemButton onClick={() => navigate("/passwords")}>
-            <ListItemIcon>
+          <ListItemButton onClick={() => navigate("/sesiones")}>
+            <ListItemIcon sx={{ color: "#1565c0" }}>
               <LockIcon />
             </ListItemIcon>
-            <ListItemText primary="Contraseñas" />
+            <ListItemText primary="Sesiones" />
           </ListItemButton>
         </ListItem>
 
         <ListItem disablePadding>
-          <ListItemButton onClick={() => navigate("/direcciones")}>
-            <ListItemIcon>
-              <LocationOnIcon />
+          <ListItemButton onClick={() => navigate("/perfil")}>
+            <ListItemIcon sx={{ color: "#1565c0" }}>
+              <AccountCircleIcon />
             </ListItemIcon>
-            <ListItemText primary="Direcciones" />
+            <ListItemText primary="Perfil" />
           </ListItemButton>
         </ListItem>
       </List>

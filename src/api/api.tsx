@@ -5,26 +5,31 @@ const EXCLUDED_ROUTES = ["/login", "/register"];
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  headers: { "Content-Type": "application/json" },
+  // QUITADO: headers: { "Content-Type": "application/json" }
 });
 
 api.interceptors.request.use(
-
   (request) => {
     console.log("Interceptando:", request.url);
-       
+
     const isExcluded = EXCLUDED_ROUTES.some((route) =>
       request.url?.includes(route)
     );
     if (isExcluded) return request;
 
     const token = authService.getToken();
-      console.log("Token obtenido:", token);
+    console.log("Token obtenido:", token);
     if (token) {
       console.log("Token1111 obtenido:", token);
-        request.headers.Authorization = `Bearer ${token}`;
+      request.headers.Authorization = `Bearer ${token}`;
       console.log("Header agregado:", request.headers["Authorization"]);
     }
+
+    // CLAVE: Permitir FormData
+    if (request.data instanceof FormData) {
+      delete request.headers["Content-Type"];
+    }
+
     return request;
   },
   (error) => Promise.reject(error)
