@@ -55,7 +55,7 @@ const Header: React.FC<HeaderProps> = ({
             letterSpacing: 0.5,
           }}
         >
-          manejo de usuarios y permisos
+          manejo de usuarios y permisos, perfil
         </Typography>
 
         <Box
